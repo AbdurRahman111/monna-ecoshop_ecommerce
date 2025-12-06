@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container my-4" style="min-height: 65vh;">
+    <div class="mb-4">
+        <h1>Hello, 
+            {% if user.first_name or user.last_name %}
+                {{ user.first_name }} {{ user.last_name }}
+            {% else %}
+                {{ user.username }}
+            {% endif %}
+        </h1>
+        <p class="text-muted">Welcome to your dashboard</p>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Your Orders</h2>
+        <div class="d-flex gap-2">
+            {% if user.is_staff %}
+                <a href="{% url 'admin_dashboard' %}" class="btn btn-dark">
+                    <i class="fas fa-user-shield"></i> Admin Dashboard
+                </a>
+            {% endif %}
+            <a href="{% url 'seller_dashboard' %}" class="btn btn-success">
+                <i class="fas fa-store"></i> Sell
+            </a>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    {% if orders %}
+        <table class="table table-bordered">
+            <thead class="table-success">
+                <tr>
+                    <th>Order ID</th>
+                    <th>Product</th>
+                    <th>Status</th>
+                    <th>Seller</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>{{ order.id }}</td>
+                    <td>{{ order.product.title }}</td>
+                    <td>
+                        <span class="badge {% if order.status == 'Complete' %}bg-success
+                               {% elif order.status == 'Processing' %}bg-primary
+                               {% elif order.status == 'Cancelled' %}bg-danger
+                               {% else %}bg-warning{% endif %}">
+                            {{ order.status }}
+                        </span>
+                    </td>
+                    <td>{{ order.product.seller.username }}</td>
+                    <td>
+                        {% if order.status == 'Complete' or order.is_older_than_1_minute %}
+                            {% with has_reviewed=False %}
+                                {% for review in order.product.reviews.all %}
+                                    {% if review.user.id == user.id %}
+                                        {% with has_reviewed=True %}
+                                            <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteReviewModal{{ review.id }}">Delete Review</button>
+
+                                            <!-- Delete Review Modal -->
+                                            <div class="modal fade" id="deleteReviewModal{{ review.id }}" tabindex="-1" aria-hidden="true">
+                                                <div class="modal-dialog">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title">Delete Review</h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <p>Are you sure you want to delete your review for "{{ order.product.title }}"?</p>
+                                                            <p class="text-muted">This action cannot be undone.</p>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <form method="post" action="{% url 'delete_review' review.id %}">
+                                                                {% csrf_token %}
+                                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                                <button type="submit" class="btn btn-danger">Delete Review</button>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        {% endwith %}
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% if not has_reviewed %}
+                                    <button class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#rateModal{{ order.id }}">Rate Product</button>
+                                {% endif %}
+                            {% endwith %}
+
+                            <!-- Rating Modal -->
+                            <div class="modal fade" id="rateModal{{ order.id }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <form method="post" action="{% url 'submit_review' %}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="order_id" value="{{ order.id }}">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Rate Product</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="mb-3">
+                                                    <label for="rating{{ order.id }}" class="form-label">Rating</label>
+                                                    <select class="form-select" id="rating{{ order.id }}" name="rating" required>
+                                                        <option selected disabled value="">Choose...</option>
+                                                        <option value="1">1 ⭐</option>
+                                                        <option value="2">2 ⭐⭐</option>
+                                                        <option value="3">3 ⭐⭐⭐</option>
+                                                        <option value="4">4 ⭐⭐⭐⭐</option>
+                                                        <option value="5">5 ⭐⭐⭐⭐⭐</option>
+                                                    </select>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="review{{ order.id }}" class="form-label">Review</label>
+                                                    <textarea class="form-control" id="review{{ order.id }}" name="comment" rows="3" required></textarea>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <button type="submit" class="btn btn-primary">Submit Review</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        {% else %}
+                            <span class="text-muted">N/A</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="text-center my-5">
+            <h3 class="text-muted">You haven't placed any orders yet.</h3>
+            <p>Browse our shop to find great eco-friendly products!</p>
+            <a href="{% url 'home' %}" class="btn btn-success mt-3">Shop Now</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

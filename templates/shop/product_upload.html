@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block content %}
+<div class="container my-4">
+    <h2 class="text-center mb-4">Upload New Product</h2>
+    <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="title" class="form-label">Title</label>
+            <input type="text" name="title" class="form-control" id="title" required>
+            <div class="invalid-feedback">
+                Please provide a product title.
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="description" class="form-label">Description</label>
+            <textarea name="description" class="form-control" id="description" rows="3" required></textarea>
+            <div class="invalid-feedback">
+                Please provide a product description.
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="quantity" class="form-label">Quantity</label>
+            <input type="number" name="quantity" class="form-control" id="quantity" required>
+            <div class="invalid-feedback">
+                Please provide the quantity.
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="category" class="form-label">Category</label>
+            <input type="text" name="category" class="form-control" id="category" required>
+            <div class="invalid-feedback">
+                Please provide a category.
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="price" class="form-label">Price (RM)</label>
+            <input type="number" name="price" class="form-control" id="price" step="0.01" min="0" required>
+            <div class="invalid-feedback">
+                Please provide a product price.
+            </div>
+        </div>
+	<div class="mb-3">
+    <label for="condition" class="form-label">Condition</label>
+    <select name="condition" class="form-select" id="condition" required>
+        <option value="" disabled selected>Select product condition</option>
+        <option value="new">New</option>
+        <option value="used">Used</option>
+        <option value="old">Old</option>
+    </select>
+    <div class="invalid-feedback">
+        Please select a product condition.
+    </div>
+</div>
+
+        <div class="mb-3">
+            <label for="image" class="form-label">Image Upload</label>
+            <input type="file" name="image" class="form-control" id="image" accept="image/*" required>
+            <div class="invalid-feedback">
+                Please upload a product image.
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Keywords (5)</label>
+            <div class="row">
+                {% for i in "12345" %}
+                <div class="col-6 mb-2">
+                    <input type="text" name="keywords" class="form-control" placeholder="Keyword {{ forloop.counter }}" required>
+                    <div class="invalid-feedback">
+                        Please provide a keyword.
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        <button type="submit" class="btn btn-success">Upload Product</button>
+    </form>
+</div>
+
+<!-- Client-side Validation Script -->
+<script>
+    (function () {
+        'use strict'
+        var forms = document.querySelectorAll('.needs-validation')
+        Array.prototype.slice.call(forms)
+            .forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    }
+                    form.classList.add('was-validated')
+                }, false)
+            })
+    })()
+</script>
+{% endblock %}

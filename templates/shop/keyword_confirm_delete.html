@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card shadow">
+        <div class="card-header py-3 bg-danger text-white">
+            <h6 class="m-0 font-weight-bold">Confirm Deletion</h6>
+        </div>
+        <div class="card-body text-center">
+            <div class="alert alert-danger" role="alert">
+                <h4 class="alert-heading">Warning!</h4>
+                <p>You are about to permanently delete the following keyword pair:</p>
+                <hr>
+                <p class="mb-0 font-weight-bold">{{ keyword.main_keyword }} - {{ keyword.complementary_keyword }}</p>
+                <p class="mb-0">Category: <span class="badge badge-info">{{ keyword.category }}</span></p>
+            </div>
+            
+            <form method="post" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash-alt mr-2"></i>Confirm Delete
+                </button>
+            </form>
+            <a href="{% url 'keyword_list' %}" class="btn btn-secondary">
+                <i class="fas fa-times mr-2"></i>Cancel
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

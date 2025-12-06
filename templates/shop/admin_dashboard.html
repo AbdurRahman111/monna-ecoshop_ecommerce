@@ -1,0 +1,709 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    a.btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+    }
+</style>
+<div class="container-fluid my-4">
+    <!-- Welcome Section -->
+    
+    <div class="row mb-4 align-items-center">
+        <div class="col-md-8">
+            <h2>Welcome, {{ request.user.username }}!</h2>
+            <p class="text-muted">
+                <i class="fas fa-calendar-alt"></i> Today is {% now "F j, Y" %}
+                <span class="ms-3"><i class="fas fa-clock"></i> <span id="current-time"></span></span>
+            </p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <a href="{% url 'keyword_list' %}" class="btn btn-primary btn-lg shadow-sm rounded-pill d-inline-flex align-items-center">
+                <i class="fas fa-plus me-2"></i> Manage Keywords
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white h-100">
+                <div class="card-body">
+                    <h5>Total Users</h5>
+                    <h2>{{ stats.user_count }}</h2>
+                    <p class="mb-0"><small>{{ stats.user_growth.0.new_users }} new this month</small></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body">
+                    <h5>Total Sales</h5>
+                    <h2>RM {{ stats.total_sales|floatformat:2 }}</h2>
+                    <p class="mb-0">
+                        <small>
+                            <script>
+                                // Get and display the current month's order count
+                                try {
+                                    const monthlyData = JSON.parse('{{ stats.monthly_orders|escapejs }}');
+                                    if (monthlyData && monthlyData.length > 0) {
+                                        document.write(monthlyData[0].order_count + " orders this month");
+                                    } else {
+                                        document.write("0 orders this month");
+                                    }
+                                } catch (e) {
+                                    document.write("0 orders this month");
+                                }
+                            </script>
+                        </small>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body">
+                    <h5>Active Sellers</h5>
+                    <h2>{{ stats.seller_count }}</h2>
+                    <p class="mb-0"><small>{{ stats.total_products }} total products</small></p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white h-100">
+                <div class="card-body">
+                    <h5>Orders Status</h5>
+                    <h2>
+                        <script>
+                            // Get and display the first status count
+                            try {
+                                const statusData = JSON.parse('{{ stats.order_status_dist|escapejs }}');
+                                if (statusData && statusData.length > 0) {
+                                    document.write(statusData[0].count);
+                                } else {
+                                    document.write("0");
+                                }
+                            } catch (e) {
+                                document.write("0");
+                            }
+                        </script>
+                    </h2>
+                    <p class="mb-0">
+                        <small>
+                            <script>
+                                // Get and display the first status name
+                                try {
+                                    const statusData = JSON.parse('{{ stats.order_status_dist|escapejs }}');
+                                    if (statusData && statusData.length > 0) {
+                                        document.write(statusData[0].status + " orders");
+                                    } else {
+                                        document.write("No orders");
+                                    }
+                                } catch (e) {
+                                    document.write("No orders");
+                                }
+                            </script>
+                        </small>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Monthly Revenue & Orders</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="revenueChart2" height="320"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Order Status Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="orderStatusChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Performance & User Growth -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Category Performance</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="categoryChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">User Growth</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="userGrowthChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Sellers & Products -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Top Performing Sellers</h5>
+                    <button class="btn btn-sm btn-outline-primary" onclick="exportTableData('topSellersTable')">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="topSellersTable">
+                            <thead>
+                                <tr>
+                                    <th>Seller</th>
+                                    <th>Products</th>
+                                    <th>Orders</th>
+                                    <th>Units Sold</th>
+                                    <th>Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for seller in stats.top_sellers_data %}
+                                <tr>
+                                    <td>
+                                        {% if seller.first_name or seller.last_name %}
+                                            {{ seller.first_name }} {{ seller.last_name }}
+                                        {% else %}
+                                            {{ seller.username }}
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ seller.products_count }}</td>
+                                    <td>{{ seller.total_orders }}</td>
+                                    <td>{{ seller.units_sold|default:"0" }}</td>
+                                    <td>RM {{ seller.total_sales|floatformat:2 }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Top Selling Products</h5>
+                    <button class="btn btn-sm btn-outline-primary" onclick="exportTableData('topProductsTable')">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="topProductsTable">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Category</th>
+                                    <th>Units Sold</th>
+                                    <th>Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for product in stats.top_products_data %}
+                                <tr>
+                                    <td>{{ product.title }}</td>
+                                    <td>{{ product.category }}</td>
+                                    <td>{{ product.total_sold }}</td>
+                                    <td>RM {{ product.revenue|floatformat:2 }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Management Section -->
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">User Management</h4>
+            <div>
+                <button class="btn btn-outline-primary" onclick="exportTableData('usersTable')">
+                    <i class="fas fa-download"></i> Export Users
+                </button>
+                <span class="badge bg-primary ms-2">{{ users|length }} Users</span>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" id="userSearch" onkeyup="filterUsers()" class="form-control" placeholder="Search users...">
+                    </div>
+                </div>
+                <div class="col-md-8 text-end">
+                    <div class="btn-group">
+                        <button class="btn btn-outline-secondary" onclick="filterUsersByRole('all')">All</button>
+                        <button class="btn btn-outline-secondary" onclick="filterUsersByRole('buyer')">Buyers</button>
+                        <button class="btn btn-outline-secondary" onclick="filterUsersByRole('seller')">Sellers</button>
+                    </div>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover" id="usersTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Joined</th>
+                            <th>Orders</th>
+                            <th>Total Spent</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr data-role="{{ user.role|lower }}">
+                            <td>{{ user.id }}</td>
+                            <td>
+                                {% if user.first_name or user.last_name %}
+                                    {{ user.first_name }} {{ user.last_name }}
+                                {% else %}
+                                    {{ user.username }}
+                                {% endif %}
+                            </td>
+                            <td>{{ user.email }}</td>
+                            <td>{{ user.date_joined|date:"M d, Y" }}</td>
+                            <td>{{ user.total_orders }}</td>
+                            <td>RM {{ user.total_spent|floatformat:2 }}</td>
+                            <td>
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#editModal{{ user.id }}" title="Edit User">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ user.id }}" title="Delete User">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                                
+                                <!-- Edit Modal -->
+                                <div class="modal fade" id="editModal{{ user.id }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Edit User</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <form id="editUserForm{{ user.id }}" method="post" action="{% url 'edit_user' user.id %}">
+                                                    {% csrf_token %}
+                                                    <div class="mb-3">
+                                                        <label for="email{{ user.id }}" class="form-label">Email</label>
+                                                        <input type="email" class="form-control" id="email{{ user.id }}" name="email" value="{{ user.email }}">
+                                                    </div>
+                                                    <input type="hidden" name="username" value="{{ user.username }}">
+                                                </form>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <button type="submit" form="editUserForm{{ user.id }}" class="btn btn-primary">Save Changes</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Delete Modal -->
+                                <div class="modal fade" id="deleteModal{{ user.id }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Confirm Deletion</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p>Are you sure you want to delete user <strong>{{ user.username }}</strong>?</p>
+                                                <div class="alert alert-warning">
+                                                    <i class="fas fa-exclamation-triangle"></i> This action cannot be undone.
+                                                    {% if user.role == 'Seller' %}
+                                                    <br>Warning: This user is a seller. Deleting them will also remove their products.
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <a href="{% url 'delete_user' user.id %}" class="btn btn-danger">Delete User</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center">No users found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+
+<script>
+    // Monthly Revenue & Orders Chart (Last 3 Months)
+    const monthlyData = JSON.parse('{{ stats.monthly_orders|escapejs }}') || [];
+
+    if (monthlyData.length > 0) {
+        // Format month names (e.g. "Jan", "Feb", "Mar")
+        const monthNames = monthlyData.map(item => 
+            new Date(item.month).toLocaleDateString('default', { month: 'short' })
+        );
+        
+        const revenueData = monthlyData.map(item => item.revenue);
+        const ordersData = monthlyData.map(item => item.order_count);
+
+        new Chart(document.getElementById('revenueChart2'), {
+            type: 'bar',
+            data: {
+                labels: monthNames,
+                datasets: [
+                    {
+                        label: 'Revenue (RM)',
+                        data: revenueData,
+                        backgroundColor: '#4bc0c0',  // Teal
+                        borderColor: '#4bc0c0',
+                        borderWidth: 1,
+                        yAxisID: 'y'
+                    },
+                    {
+                        label: 'Orders',
+                        data: ordersData,
+                        backgroundColor: '#ff6384',  // Pink
+                        borderColor: '#ff6384',
+                        borderWidth: 1,
+                        yAxisID: 'y1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Last 3 Months Performance',
+                        font: {
+                            size: 16
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label.includes('Revenue')) {
+                                    return `${label}: RM ${context.raw.toFixed(2)}`;
+                                }
+                                return `${label}: ${context.raw}`;
+                            }
+                        }
+                    },
+                    legend: {
+                        position: 'top',
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    },
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        title: {
+                            display: true,
+                            text: 'Revenue (RM)'
+                        },
+                        beginAtZero: true
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        title: {
+                            display: true,
+                            text: 'Number of Orders'
+                        },
+                        grid: {
+                            drawOnChartArea: false,
+                        },
+                        beginAtZero: true
+                    }
+                },
+                // Adjust bar grouping and spacing
+                datasets: {
+                    bar: {
+                        categoryPercentage: 0.8,
+                        barPercentage: 0.9
+                    }
+                }
+            }
+        });
+    } else {
+        document.getElementById('revenueChart2').innerHTML = '<div class="text-center p-4">No data available for the last 3 months</div>';
+    }
+</script>
+
+
+
+<script>
+    // Time update function
+    function updateTime() {
+        const timeElement = document.getElementById('current-time');
+        const now = new Date();
+        timeElement.textContent = now.toLocaleTimeString();
+    }
+
+    // Initialize time and update every second
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // User table search functionality
+    function filterUsers() {
+        var input = document.getElementById('userSearch');
+        var filter = input.value.toUpperCase();
+        var table = document.getElementById('usersTable');
+        var rows = table.getElementsByTagName('tr');
+        
+        for (var i = 1; i < rows.length; i++) {
+            var showRow = false;
+            var cells = rows[i].getElementsByTagName('td');
+            
+            for (var j = 0; j < cells.length - 1; j++) {
+                var cell = cells[j];
+                if (cell) {
+                    var text = cell.textContent || cell.innerText;
+                    if (text.toUpperCase().indexOf(filter) > -1) {
+                        showRow = true;
+                        break;
+                    }
+                }
+            }
+            
+            rows[i].style.display = showRow ? '' : 'none';
+        }
+    }
+
+    // Filter users by role
+    function filterUsersByRole(role) {
+        const rows = document.querySelectorAll('#usersTable tbody tr');
+        rows.forEach(row => {
+            if (role === 'all') {
+                row.style.display = '';
+            } else {
+                const userRole = row.getAttribute('data-role');
+                row.style.display = userRole === role ? '' : 'none';
+            }
+        });
+    }
+
+    // Export table data to CSV
+    function exportTableData(tableId) {
+        const table = document.getElementById(tableId);
+        let csv = [];
+        const rows = table.querySelectorAll('tr');
+        
+        for (let i = 0; i < rows.length; i++) {
+            let row = [], cols = rows[i].querySelectorAll('td, th');
+            
+            for (let j = 0; j < cols.length; j++) {
+                let data = cols[j].innerText.replace(/(\r\n|\n|\r)/gm, '').replace(/,/g, ';');
+                row.push(data);
+            }
+            
+            csv.push(row.join(','));
+        }
+
+        const csvContent = 'data:text/csv;charset=utf-8,' + csv.join('\n');
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement('a');
+        link.setAttribute('href', encodedUri);
+        link.setAttribute('download', `${tableId}_export_${new Date().toISOString().split('T')[0]}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    // Chart initialization
+    document.addEventListener('DOMContentLoaded', function() {
+        // Monthly Revenue & Orders Chart
+        const monthlyData = JSON.parse('{{ stats.monthly_orders|escapejs }}') || [];
+        
+        if (monthlyData.length > 0) {
+            const months = monthlyData.map(item => new Date(item.month).toLocaleDateString('default', { month: 'short' })).reverse();
+            const revenue = monthlyData.map(item => item.revenue).reverse();
+            const orders = monthlyData.map(item => item.order_count).reverse();
+
+            new Chart(document.getElementById('revenueChart'), {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Revenue',
+                        data: revenue,
+                        borderColor: 'rgb(75, 192, 192)',
+                        yAxisID: 'y',
+                    }, {
+                        label: 'Orders',
+                        data: orders,
+                        borderColor: 'rgb(255, 99, 132)',
+                        yAxisID: 'y1',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            grid: {
+                                drawOnChartArea: false,
+                            },
+                        }
+                    }
+                }
+            });
+        } else {
+            document.getElementById('revenueChart').innerHTML = '<div class="text-center p-4">No monthly order data available</div>';
+        }
+
+        // Order Status Distribution Chart
+        const statusData = JSON.parse('{{ stats.order_status_dist|escapejs }}') || [];
+        
+        if (statusData.length > 0) {
+            new Chart(document.getElementById('orderStatusChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: statusData.map(item => item.status),
+                    datasets: [{
+                        data: statusData.map(item => item.count),
+                        backgroundColor: [
+                            'rgb(255, 206, 86)', // Pending - yellow
+                            'rgb(54, 162, 235)', // Processing - blue
+                            'rgb(75, 192, 192)', // Complete - green
+                            'rgb(255, 99, 132)'  // Cancelled - red
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const item = statusData[context.dataIndex];
+                                    return `${item.status}: ${context.raw} orders`;
+                                }
+                            }
+                        },
+                        legend: {
+                            position: 'right'
+                        }
+                    }
+                }
+            });
+        } else {
+            document.getElementById('orderStatusChart').innerHTML = '<div class="text-center p-4">No order status data available</div>';
+        }
+
+        // Category Performance Chart
+        const categoryData = JSON.parse('{{ stats.category_stats|escapejs }}') || [];
+        
+        if (categoryData.length > 0) {
+            new Chart(document.getElementById('categoryChart'), {
+                type: 'bar',
+                data: {
+                    labels: categoryData.map(item => item.category),
+                    datasets: [{
+                        label: 'Revenue',
+                        data: categoryData.map(item => item.total_revenue),
+                        backgroundColor: 'rgba(54, 162, 235, 0.5)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        } else {
+            document.getElementById('categoryChart').innerHTML = '<div class="text-center p-4">No category data available</div>';
+        }
+
+        // User Growth Chart
+        const growthData = JSON.parse('{{ stats.user_growth|escapejs }}') || [];
+        
+        if (growthData.length > 0) {
+            new Chart(document.getElementById('userGrowthChart'), {
+                type: 'line',
+                data: {
+                    labels: growthData.map(item => new Date(item.month).toLocaleDateString('default', { month: 'short' })).reverse(),
+                    datasets: [{
+                        label: 'New Users',
+                        data: growthData.map(item => item.new_users).reverse(),
+                        borderColor: 'rgb(75, 192, 192)',
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        } else {
+            document.getElementById('userGrowthChart').innerHTML = '<div class="text-center p-4">No user growth data available</div>';
+        }
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Product List - Ecoshop{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">Product List</h1>
+    <div class="row">
+        {% for product in products %}
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">{{ product.name }}</h5>
+                    <h6 class="card-subtitle mb-2 text-muted">RM {{ product.price }}</h6>
+                    <p class="card-text">{{ product.description }}</p>
+                    <p class="card-text"><strong>Stock:</strong> {{ product.stock }}</p>
+                    {% if product.available %}
+                    <span class="badge bg-success">Available</span>
+                    {% else %}
+                    <span class="badge bg-danger">Out of Stock</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% endblock %}

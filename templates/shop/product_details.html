@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Product Details Section -->
+<div class="container mt-5">
+    <div class="row">
+        <!-- Product Image (taking half the width) -->
+        <div class="col-md-6 mb-4">
+            <div class="card border-0 shadow-sm">
+                <img src="{{ product.image_url }}" class="card-img-top rounded" alt="{{ product.name }}" style="width: 100%; max-height: 500px; object-fit: contain; background-color: #f8f9fa;">
+            </div>
+        </div>
+        
+        <!-- Product Information (taking the other half) -->
+        <div class="col-md-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="card-title fw-bold text-success mb-3">{{ product.name }}</h2>
+                    
+                    <div class="mb-3">
+                        <p class="card-text mb-3"><strong class="text-muted">Description:</strong> {{ product.description }}</p>
+                        <p class="card-text mb-2">
+                            <strong class="text-muted">Seller:</strong> 
+                            {% if product.seller.first_name or product.seller.last_name %}
+                                {{ product.seller.first_name }} {{ product.seller.last_name }}
+                            {% else %}
+                                {{ product.seller }}
+                            {% endif %}
+                        </p>
+                        <p class="card-text mb-2"><strong class="text-muted">Email:</strong> {{ product.seller_email }}</p>
+                        <p class="card-text mb-2"><strong class="text-muted">Price:</strong> <span class="fw-bold text-primary">RM {{ product.price|floatformat:2 }}</span></p>
+                        <p class="card-text mb-2"><strong class="text-muted">Quantity Available:</strong> {{ product.quantity }}</p>
+                        <p class="card-text mb-4">
+                            <strong class="text-muted">Seller Rating:</strong> 
+                            <span class="ms-2">
+                                {{ seller_avg_rating|floatformat:1 }}
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= seller_avg_rating %}
+                                        <span class="text-warning">⭐</span>
+                                    {% else %}
+                                        <span class="text-muted">☆</span>
+                                    {% endif %}
+                                {% endfor %}
+                                <small class="text-muted">({{ seller_review_count }} reviews)</small>
+                            </span>
+                        </p>
+                    </div>
+
+                  <!-- Add to Cart Form -->
+		{% if product.quantity <= 0 %}
+    		<div class="alert alert-danger mb-3">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <strong>Out of Stock</strong> - This product is currently unavailable
+    </div>
+    <button class="btn btn-secondary btn-lg px-4" disabled>
+        <i class="bi bi-cart-plus me-2"></i>Add to Cart
+    </button>
+{% else %}
+    <form method="post" action="{% url 'add_to_cart' product.id %}" class="d-flex align-items-center">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.path }}"> <!-- ✅ Ensures proper redirect -->
+        <div class="input-group me-3" style="width: 140px;">
+            <span class="input-group-text bg-light">Qty</span>
+            <input type="number" name="quantity" value="1" min="1" max="{{ product.quantity }}" class="form-control">
+        </div>
+        <button type="submit" class="btn btn-success btn-lg px-4">
+            <i class="bi bi-cart-plus me-2"></i>Add to Cart
+        </button>
+    </form>
+{% endif %}
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Product Recommendations Sections -->
+<div class="container mt-5">
+<h3 class="fw-bold mb-4 pb-2 border-bottom">
+    <i class="bi bi-bag-check me-2"></i>Frequently Bought Together
+    <small class="text-muted fw-normal fs-6 ms-2">Complementary items that go well with this product</small>
+</h3>
+
+<div class="row g-4">
+    {% for item in frequently_bought %}
+        <div class="col-md-3 mb-4">
+            <div class="card h-100 shadow-sm hover-shadow transition-all">
+                <a href="{% url 'product_details_view' item.id %}" class="text-decoration-none text-dark">
+                    <div class="position-relative">
+                        {% if item.image %}
+                            <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.title }}" style="height: 200px; object-fit: contain; background-color: #f8f9fa;">
+                        {% else %}
+                            <img src="https://via.placeholder.com/300x200?text=No+Image" class="card-img-top" alt="{{ item.title }}">
+                        {% endif %}
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title text-truncate">{{ item.title }}</h5>
+                        <p class="card-text mb-1"><strong>RM {{ item.price|floatformat:2 }}</strong></p>
+                        <p class="card-text mb-1 small text-muted">In stock: {{ item.quantity }}</p>
+                        <p class="card-text mb-0">
+                            <strong>Seller:</strong> 
+                            {% if item.seller.first_name or item.seller.last_name %}
+                                {{ item.seller.first_name }} {{ item.seller.last_name }}
+                            {% else %}
+                                {{ item.seller }}
+                            {% endif %}
+                        </p>
+                    </div>
+                </a>
+                <div class="card-footer bg-white border-top-0 mt-auto">
+                    {% if item.quantity <= 0 %}
+                        <button class="btn btn-secondary btn-sm w-100" disabled>Out of Stock</button>
+                    {% else %}
+                        <form method="post" action="{% url 'add_to_cart' item.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="btn btn-success btn-sm w-100">Add to Cart</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-light text-center">
+                <p class="text-muted mb-0">No frequently bought items found.</p>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+        </div>
+
+    <!-- Suggested Similar Items Section -->
+    <h3 class="fw-bold mt-5 mb-4 pb-2 border-bottom">
+    <i class="bi bi-shuffle me-2"></i>Suggested Similar Items
+    <small class="text-muted fw-normal fs-6 ms-2">Products with similar characteristics (color, style, type)</small>
+</h3>
+
+<div class="row g-4">
+    {% for item in recommended %}
+        <div class="col-md-3 mb-4">
+            <div class="card h-100 shadow-sm hover-shadow transition-all">
+                <a href="{% url 'product_details_view' item.id %}" class="text-decoration-none text-dark">
+                    <div class="position-relative">
+                        {% if item.image %}
+                            <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.title }}" style="height: 200px; object-fit: contain; background-color: #f8f9fa;">
+                        {% else %}
+                            <img src="https://via.placeholder.com/300x200?text=No+Image" class="card-img-top" alt="{{ item.title }}">
+                        {% endif %}
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title text-truncate">{{ item.title }}</h5>
+                        <p class="card-text mb-1"><strong>RM {{ item.price|floatformat:2 }}</strong></p>
+                        <p class="card-text mb-1 small text-muted">In stock: {{ item.quantity }}</p>
+                        <p class="card-text mb-0">
+                            <strong>Seller:</strong> 
+                            {% if item.seller.first_name or item.seller.last_name %}
+                                {{ item.seller.first_name }} {{ item.seller.last_name }}
+                            {% else %}
+                                {{ item.seller }}
+                            {% endif %}
+                        </p>
+                    </div>
+                </a>
+                <div class="card-footer bg-white border-top-0 mt-auto">
+                    {% if item.quantity <= 0 %}
+                        <button class="btn btn-secondary btn-sm w-100" disabled>Out of Stock</button>
+                    {% else %}
+                        <form method="post" action="{% url 'add_to_cart' item.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="btn btn-success btn-sm w-100">Add to Cart</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12">
+            <div class="alert alert-light text-center">
+                <p class="text-muted mb-0">No similar items found.</p>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+    <!-- Reviews Section -->
+    <div class="mt-5 mb-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light">
+                <h3 class="mb-0 fw-bold">
+                    <i class="bi bi-star me-2"></i>Seller Reviews
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="mb-4 d-flex align-items-center">
+                    <div class="bg-light p-3 rounded-3 text-center me-4" style="min-width: 100px;">
+                        <h2 class="mb-0">{{ seller_avg_rating|floatformat:1 }}</h2>
+                        <div class="text-warning">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= seller_avg_rating %}
+                                    <i class="bi bi-star-fill"></i>
+                                {% else %}
+                                    <i class="bi bi-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <span class="small text-muted">{{ seller_review_count }} reviews</span>
+                    </div>
+                    <div>
+                        <p class="mb-0 fw-bold">All reviews for 
+                            {% if product.seller.first_name or product.seller.last_name %}
+                                {{ product.seller.first_name }} {{ product.seller.last_name }}
+                            {% else %}
+                                {{ product.seller.username }}
+                            {% endif %}
+                        </p>
+                        <p class="mb-0 text-muted small">Showing reviews across all products sold by this seller</p>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                {% for review in seller_reviews %}
+                    <div class="card mb-3 border-0 bg-light">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h5 class="card-title mb-0">
+                                    {% if review.user.first_name or review.user.last_name %}
+                                        {{ review.user.first_name }} {{ review.user.last_name }}
+                                    {% else %}
+                                        {{ review.user.username }}
+                                    {% endif %}
+                                    <small class="text-muted ms-2">(for "{{ review.product.title }}")</small>
+                                </h5>
+                                <span class="ms-2 text-warning">
+                                    {% for star in "12345" %}
+                                        {% if forloop.counter <= review.rating %}
+                                            <i class="bi bi-star-fill"></i>
+                                        {% else %}
+                                            <i class="bi bi-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </span>
+                            </div>
+                            <p class="card-text">{{ review.comment }}</p>
+                            {% if review.seller_response %}
+                                <div class="card mt-2 bg-white border-left border-success">
+                                    <div class="card-body py-2">
+                                        <p class="card-text mb-0">
+                                            <strong class="text-success">Seller Response:</strong> {{ review.seller_response }}
+                                        </p>
+                                    </div>
+                                </div>
+                            {% endif %}
+                            <p class="card-text mt-2"><small class="text-muted">{{ review.created_at|date:"F j, Y" }}</small></p>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="alert alert-light text-center">
+                        <p class="mb-0">No reviews yet for this seller. Be the first to review their products!</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add some custom CSS for hover effects -->
+<style>
+    .hover-shadow:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+    }
+    
+    .transition-all {
+        transition: all 0.3s ease;
+    }
+    
+    .border-left {
+        border-left: 3px solid #198754 !important;
+    }
+</style>
+
+{% endblock %}

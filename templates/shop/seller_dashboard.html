@@ -1,0 +1,361 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container my-4" style="min-height: 65vh">
+    <h2 class="text-center mb-4">Seller Dashboard</h2>
+    
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="p-3 mb-3 bg-info text-white rounded">
+                <h5>Total Sales</h5>
+                <p class="h3">RM {{ stats.total_sales|floatformat:2 }}</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 mb-3 bg-success text-white rounded">
+                <h5>Products Listed</h5>
+                <p class="h3">{{ stats.total_products }}</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3 mb-3 bg-warning text-dark rounded">
+                <h5>Average Rating</h5>
+                <p class="h3">
+                    {{ stats.rating|floatformat:1 }}
+                    {% if stats.rating > 0 %}
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= stats.rating|floatformat:0|add:"0" %}
+                                ⭐
+                            {% else %}
+                                ☆
+                            {% endif %}
+                        {% endfor %}
+                    {% else %}
+                        No ratings yet
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mb-4">
+        <a href="{% url 'product_upload' %}" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Upload New Product
+        </a>
+    </div>
+    
+    <!-- Products Table with Search -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4>Your Products</h4>
+        <div class="input-group" style="max-width: 300px;">
+            <input type="text" id="productSearch" class="form-control" placeholder="Search products...">
+            <button class="btn btn-success" type="button" onclick="clearSearch('productSearch', 'productTable')">
+                <i class="bi bi-x"></i>
+            </button>
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table id="productTable" class="table table-striped table-hover w-100">
+            <thead class="table-success">
+                <tr>
+                    <th style="width: 30%">Title</th>
+                    <th style="width: 15%">Price</th>
+                    <th style="width: 15%">Quantity</th>
+                    <th style="width: 20%">Category</th>
+                    <th style="width: 20%">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td>{{ product.title }}</td>
+                    <td>RM {{ product.price|floatformat:2 }}</td>
+                    <td>{{ product.quantity }}</td>
+                    <td>{{ product.category }}</td>
+                    <td>
+                        <div class="d-flex gap-1 justify-content-start">
+                            <a href="{% url 'product_details_view' product.id %}" class="btn btn-sm btn-info">View</a>
+                            <a href="{% url 'edit_product' product.id %}" class="btn btn-sm btn-warning">Edit</a>
+                            <a href="{% url 'delete_product' product.id %}" class="btn btn-sm btn-danger">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center">
+                        <p>You haven't uploaded any products yet.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Orders Table with Search -->
+    <div class="d-flex justify-content-between align-items-center mb-3 mt-5">
+        <h4>Your Orders</h4>
+        <div class="input-group" style="max-width: 300px;">
+            <input type="text" id="orderSearch" class="form-control" placeholder="Search orders...">
+            <button class="btn btn-success" type="button" onclick="clearSearch('orderSearch', 'orderTable')">
+                <i class="bi bi-x"></i>
+            </button>
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table id="orderTable" class="table table-striped table-hover w-100">
+            <thead class="table-success">
+                <tr>
+                    <th style="width: 12%">Date</th>
+                    <th style="width: 20%">Product</th>
+                    <th style="width: 8%">Quantity</th>
+                    <th style="width: 10%">Price</th>
+                    <th style="width: 12%">Buyer</th>
+                    <th style="width: 18%">Delivery Address</th>
+                    <th style="width: 10%">Status</th>
+                    <th style="width: 10%">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in seller_orders %}
+                <tr>
+                    <td>{{ order.created_at|date:"M d, Y" }}</td>
+                    <td>{{ order.product.title }}</td>
+                    <td>{{ order.quantity }}</td>
+                    <td>RM {{ order.total_price|floatformat:2 }}</td>
+                    <td>{{ order.user.username }}</td>
+                    <td>
+                        {% if order.delivery_address %}
+                            <small>{{ order.delivery_address }}</small>
+                        {% else %}
+                            <span class="text-muted">Not specified</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge {% if order.status == 'Complete' %}bg-success{% elif order.status == 'Processing' %}bg-warning{% elif order.status == 'Cancelled' %}bg-danger{% else %}bg-secondary{% endif %}">
+                            {{ order.status }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if order.status == 'Processing' %}
+                            <div class="d-flex gap-1">
+                                <form method="post" action="{% url 'update_order_status' order.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="status" value="Complete">
+                                    <button type="submit" class="btn btn-sm btn-success">Complete</button>
+                                </form>
+                                <form method="post" action="{% url 'update_order_status' order.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="status" value="Cancelled">
+                                    <button type="submit" class="btn btn-sm btn-danger">Cancel</button>
+                                </form>
+                            </div>
+                        {% elif order.status == 'Pending' %}
+                            <div class="d-flex gap-1">
+                                <form method="post" action="{% url 'update_order_status' order.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="status" value="Processing">
+                                    <button type="submit" class="btn btn-sm btn-warning">Process</button>
+                                </form>
+                                <form method="post" action="{% url 'update_order_status' order.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="status" value="Cancelled">
+                                    <button type="submit" class="btn btn-sm btn-danger">Cancel</button>
+                                </form>
+                            </div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr class="no-results">
+                    <td colspan="8" class="text-center">
+                        <p>You don't have any orders yet.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Reviews Table with Search -->
+    <div class="d-flex justify-content-between align-items-center mb-3 mt-5">
+        <h4>Customer Reviews</h4>
+        <div class="input-group" style="max-width: 300px;">
+            <input type="text" id="reviewSearch" class="form-control" placeholder="Search reviews...">
+            <button class="btn btn-success" type="button" onclick="clearSearch('reviewSearch', 'reviewTable')">
+                <i class="bi bi-x"></i>
+            </button>
+        </div>
+    </div>
+    
+    <div class="table-responsive">
+        <table id="reviewTable" class="table table-striped table-hover w-100">
+            <thead class="table-success">
+                <tr>
+                    <th style="width: 20%">Product</th>
+                    <th style="width: 10%">Rating</th>
+                    <th style="width: 25%">Review</th>
+                    <th style="width: 10%">Customer</th>
+                    <th style="width: 10%">Date</th>
+                    <th style="width: 15%">Your Response</th>
+                    <th style="width: 10%">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for review in seller_reviews %}
+                <tr>
+                    <td>
+                        <a href="{% url 'product_details_view' review.product.id %}">
+                            {{ review.product.title }}
+                        </a>
+                    </td>
+                    <td>
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= review.rating %}
+                                ⭐
+                            {% else %}
+                                ☆
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+                    <td>{{ review.comment }}</td>
+                    <td>{{ review.user.username }}</td>
+                    <td>{{ review.created_at|date:"M d, Y" }}</td>
+                    <td>
+                        {% if review.seller_response %}
+                            {{ review.seller_response }}
+                        {% else %}
+                            <span class="text-muted">No response yet</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" 
+                                data-bs-toggle="modal" 
+                                data-bs-target="#responseModal{{ review.id }}">
+                            {% if review.seller_response %}Edit{% else %}Respond{% endif %}
+                        </button>
+                        
+                        <!-- Response Modal -->
+                        <div class="modal fade" id="responseModal{{ review.id }}" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <form method="post" action="{% url 'respond_to_review' review.id %}">
+                                        {% csrf_token %}
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Respond to Review</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div class="mb-3">
+                                                <label class="form-label">Customer Review:</label>
+                                                <p>{{ review.comment }}</p>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="response{{ review.id }}" class="form-label">Your Response:</label>
+                                                <textarea class="form-control" 
+                                                        id="response{{ review.id }}" 
+                                                        name="response" 
+                                                        rows="4" 
+                                                        required>{{ review.seller_response }}</textarea>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                            <button type="submit" class="btn btn-primary">Submit Response</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr class="no-results">
+                    <td colspan="7" class="text-center">
+                        <p>You don't have any customer reviews yet.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add JavaScript for search functionality -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Set up search functionality for all tables
+        setupSearch('productSearch', 'productTable');
+        setupSearch('orderSearch', 'orderTable');
+        setupSearch('reviewSearch', 'reviewTable');
+    });
+
+    function setupSearch(searchInputId, tableId) {
+        const searchInput = document.getElementById(searchInputId);
+        
+        if (searchInput) {
+            searchInput.addEventListener('keyup', function() {
+                filterTable(searchInputId, tableId);
+            });
+        }
+    }
+
+    function filterTable(searchInputId, tableId) {
+        const searchText = document.getElementById(searchInputId).value.toLowerCase();
+        const table = document.getElementById(tableId);
+        const rows = table.getElementsByTagName('tr');
+        
+        let hasVisibleRows = false;
+        
+        // Start at 1 to skip the header row
+        for (let i = 1; i < rows.length; i++) {
+            // Skip no-results row
+            if (rows[i].classList.contains('no-results')) {
+                continue;
+            }
+            
+            const rowText = rows[i].textContent.toLowerCase();
+            
+            if (rowText.includes(searchText)) {
+                rows[i].style.display = '';
+                hasVisibleRows = true;
+            } else {
+                rows[i].style.display = 'none';
+            }
+        }
+        
+        // Show or hide the "no results" message
+        const noResultsRows = table.querySelectorAll('.no-results');
+        
+        // If there's a no-results row, toggle its visibility
+        if (noResultsRows.length > 0) {
+            if (hasVisibleRows) {
+                noResultsRows[0].style.display = 'none';
+            } else {
+                noResultsRows[0].style.display = '';
+                // Update the message
+                const messageCell = noResultsRows[0].querySelector('td');
+                if (messageCell) {
+                    messageCell.innerHTML = '<p>No results found for "' + searchText + '"</p>';
+                }
+            }
+        } else if (!hasVisibleRows) {
+            // If no no-results row exists, add one
+            const tbody = table.querySelector('tbody');
+            const colSpan = table.querySelector('thead tr').children.length;
+            
+            const noResultsRow = document.createElement('tr');
+            noResultsRow.className = 'no-results';
+            noResultsRow.innerHTML = '<td colspan="' + colSpan + '" class="text-center"><p>No results found for "' + searchText + '"</p></td>';
+            
+            tbody.appendChild(noResultsRow);
+        }
+    }
+
+    function clearSearch(searchInputId, tableId) {
+        const searchInput = document.getElementById(searchInputId);
+        searchInput.value = '';
+        filterTable(searchInputId, tableId);
+    }
+</script>
+{% endblock %}

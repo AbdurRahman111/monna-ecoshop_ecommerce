@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container my-5">
+    <h1 class="text-center mb-4 text-success">Your Order History</h1>
+    
+    {% if orders %}
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Product</th>
+                        <th>Quantity</th>
+                        <th>Date</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td>#{{ order.order_id }}</td>
+                            <td>{{ order.product_name }}</td>
+                            <td>{{ order.quantity }}</td>
+                            <td>{{ order.date|date:"F j, Y" }}</td>
+                            <td>RM {{ order.total|floatformat:2 }}</td>
+                            <td>
+                                <span class="badge {% if order.status == 'Complete' %}bg-success
+                                      {% elif order.status == 'Processing' %}bg-primary
+                                      {% else %}bg-secondary{% endif %}">
+                                    {{ order.status }}
+                                </span>
+                                
+                                {% if order.can_review %}
+                                    <div class="mt-2">
+                                        <a href="{% url 'leave_review' order.product_id %}" class="btn btn-sm btn-outline-primary">Leave Review</a>
+                                    </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="text-center my-5">
+            <h3 class="text-muted">You haven't placed any orders yet.</h3>
+            <a href="{% url 'home' %}" class="btn btn-success mt-3">Start Shopping</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

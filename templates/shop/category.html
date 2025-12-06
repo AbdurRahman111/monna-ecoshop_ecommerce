@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- Category Header -->
+<div class="container my-5">
+    <div class="text-center mb-5">
+        <h1 class="display-4 text-success fw-bold">{{ category }}</h1>
+        <hr class="my-4 w-25 mx-auto">
+    </div>
+
+<!-- Filter Form -->
+<div class="row mb-5">
+    <div class="col-lg-10 col-md-12 mx-auto">
+        <div class="card border-0 shadow-sm rounded-3">
+            <div class="card-body p-4">
+                <h5 class="text-center mb-4">Filter Products</h5>
+                <form method="get">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label for="min-quantity" class="form-label">Min Quantity</label>
+                            <input type="number" id="min-quantity" name="min_quantity" class="form-control rounded-pill" placeholder="Min Quantity" value="{{ request.GET.min_quantity }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="max-quantity" class="form-label">Max Quantity</label>
+                            <input type="number" id="max-quantity" name="max_quantity" class="form-control rounded-pill" placeholder="Max Quantity" value="{{ request.GET.max_quantity }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="min-price" class="form-label">Min Price</label>
+                            <input type="number" step="0.01" id="min-price" name="min_price" class="form-control rounded-pill" placeholder="Min Price" value="{{ request.GET.min_price }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="max-price" class="form-label">Max Price</label>
+                            <input type="number" step="0.01" id="max-price" name="max_price" class="form-control rounded-pill" placeholder="Max Price" value="{{ request.GET.max_price }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="condition" class="form-label">Condition</label>
+                            <select id="condition" name="condition" class="form-select rounded-pill">
+                                <option value="">Any</option>
+                                <option value="new" {% if request.GET.condition == "new" %}selected{% endif %}>New</option>
+                                <option value="used" {% if request.GET.condition == "used" %}selected{% endif %}>Used</option>
+                                <option value="old" {% if request.GET.condition == "old" %}selected{% endif %}>Old</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="min-rating" class="form-label">Rating</label>
+                            <select id="min-rating" name="min_rating" class="form-select rounded-pill">
+                                <option value="">Any</option>
+                                {% for i in "12345" %}
+                                    <option value="{{ i }}" {% if request.GET.min_rating == i %}selected{% endif %}>{{ i }}+</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="seller" class="form-label">Seller</label>
+                            <input type="text" id="seller" name="seller" class="form-control rounded-pill" placeholder="Seller Name" value="{{ request.GET.seller }}">
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-success w-100 rounded-pill">
+                                <i class="bi bi-funnel me-2"></i>Apply Filter
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+    <!-- Products Grid -->
+    <div class="row g-4">
+        {% for item in page_obj %}
+            <div class="col-xl-3 col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 border-0 shadow-sm rounded-3 overflow-hidden product-card">
+                    <!-- Clickable card that opens in new tab -->
+                    <a href="{% url 'product_details_view' item.id %}" target="_blank" class="text-decoration-none text-dark card-link">
+                        <div class="position-relative">
+                            {% if item.image %}
+                                <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.title }}" 
+                                     style="height: 220px; object-fit: cover; transition: transform 0.3s ease;">
+                            {% else %}
+                                <img src="https://via.placeholder.com/300x200?text=No+Image" 
+                                     class="card-img-top" alt="No Image" 
+                                     style="height: 220px; object-fit: cover; transition: transform 0.3s ease;">
+                            {% endif %}
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title fw-bold text-primary mb-2">{{ item.title }}</h5>
+                            <div class="card-text mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Price:</span>
+                                    <span class="fw-bold text-success">RM {{ item.price|floatformat:2 }}</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span>Quantity:</span>
+                                    <span>{{ item.quantity }}</span>
+                                </div>
+                                <div class="mb-2">
+                                    <small class="text-muted">Seller: 
+                                        {% if item.seller.first_name or item.seller.last_name %}
+                                            {{ item.seller.first_name }} {{ item.seller.last_name }}
+                                        {% else %}
+                                            {{ item.seller.username }}
+                                        {% endif %}
+                                    </small>
+                                </div>
+                                {% comment %}
+                                <div>
+                                    <small>
+                                        Seller Rating: 
+                                        {% if item.seller_rating > 0 %}
+                                            {{ item.seller_rating }}
+                                            {% for i in "12345" %}
+                                                {% if forloop.counter <= item.seller_rating %}
+                                                    <span class="text-warning">★</span>
+                                                {% else %}
+                                                    <span class="text-muted">☆</span>
+                                                {% endif %}
+                                            {% endfor %}
+                                            <span class="text-muted">({{ item.seller_review_count }})</span>
+                                        {% else %}
+                                            <span class="text-muted">No ratings yet</span>
+                                        {% endif %}
+                                    </small>
+                                </div>
+                                {% endcomment %}
+                                <div>
+                                    <small>
+                                        Seller Rating: 
+                                        {% if item.seller_avg_rating > 0 %}
+                                            {{ item.seller_avg_rating|floatformat:1 }}
+                                            {% for i in "12345" %}
+                                                {% if forloop.counter <= item.seller_avg_rating %}
+                                                    <span class="text-warning">★</span>
+                                                {% else %}
+                                                    <span class="text-muted">☆</span>
+                                                {% endif %}
+                                            {% endfor %}
+                                            <span class="text-muted">({{ item.seller_review_count }})</span>
+                                        {% else %}
+                                            <span class="text-muted">No ratings yet</span>
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                    <!-- Add to Cart button outside the card link to work independently -->
+                    <div class="card-footer bg-white border-0 pt-0">
+                        {% if item.quantity <= 0 %}
+                            <div class="alert alert-danger mb-2 py-2 text-center">Out of Stock</div>
+                            <button class="btn btn-secondary rounded-pill w-100" disabled>
+                                <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                            </button>
+                        {% else %}
+                            <form method="post" action="{% url 'add_to_cart' item.id %}" class="w-100">
+                                {% csrf_token %}
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="btn btn-success rounded-pill w-100">
+                                    <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12 text-center py-5">
+                <div class="mb-4">
+                    <i class="bi bi-search text-muted" style="font-size: 3rem;"></i>
+                </div>
+                <p class="alert alert-info py-3 px-5 d-inline-block rounded-pill shadow-sm">No products found in this category.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.paginator.num_pages > 1 %}
+    <nav class="mt-5">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link rounded-circle mx-1 shadow-sm" href="?page={{ page_obj.previous_page_number }}{% if request.GET.min_quantity %}&min_quantity={{ request.GET.min_quantity }}{% endif %}{% if request.GET.max_quantity %}&max_quantity={{ request.GET.max_quantity }}{% endif %}{% if request.GET.seller %}&seller={{ request.GET.seller }}{% endif %}" aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+            {% endif %}
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <a class="page-link rounded-circle mx-1 shadow-sm" href="#">{{ num }}</a>
+                    </li>
+                {% else %}
+                    <li class="page-item">
+                        <a class="page-link rounded-circle mx-1 shadow-sm" href="?page={{ num }}{% if request.GET.min_quantity %}&min_quantity={{ request.GET.min_quantity }}{% endif %}{% if request.GET.max_quantity %}&max_quantity={{ request.GET.max_quantity }}{% endif %}{% if request.GET.seller %}&seller={{ request.GET.seller }}{% endif %}">{{ num }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link rounded-circle mx-1 shadow-sm" href="?page={{ page_obj.next_page_number }}{% if request.GET.min_quantity %}&min_quantity={{ request.GET.min_quantity }}{% endif %}{% if request.GET.max_quantity %}&max_quantity={{ request.GET.max_quantity }}{% endif %}{% if request.GET.seller %}&seller={{ request.GET.seller }}{% endif %}" aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+
+<style>
+    .product-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+    }
+    .product-card:hover .card-img-top {
+        transform: scale(1.05);
+    }
+    .page-link {
+        color: #198754;
+        border: none;
+    }
+    .page-item.active .page-link {
+        background-color: #198754;
+        border-color: #198754;
+    }
+</style>
+
+{% endblock %}

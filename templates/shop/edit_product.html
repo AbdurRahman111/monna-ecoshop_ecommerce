@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container my-4" style="min-height: 65vh">
+    <h2 class="text-center mb-4">Edit Product</h2>
+    
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div class="mb-3">
+            <label for="title" class="form-label">Title</label>
+            <input type="text" class="form-control" id="title" name="title" value="{{ product.title }}" required>
+        </div>
+        
+        <div class="mb-3">
+            <label for="description" class="form-label">Description</label>
+            <textarea class="form-control" id="description" name="description" rows="3" required>{{ product.description }}</textarea>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="price" class="form-label">Price (RM)</label>
+                <input type="number" step="0.01" class="form-control" id="price" name="price" value="{{ product.price }}" required>
+            </div>
+            
+            <div class="col-md-6 mb-3">
+                <label for="quantity" class="form-label">Quantity</label>
+                <input type="number" class="form-control" id="quantity" name="quantity" value="{{ product.quantity }}" required>
+            </div>
+        </div>
+        
+        <div class="mb-3">
+            <label for="category" class="form-label">Category</label>
+            <input type="text" class="form-control" id="category" name="category" value="{{ product.category }}" required>
+            <div class="form-text">Enter a category for your product (e.g., Electronics, Clothing, Books)</div>
+        </div>
+        
+        <div class="mb-3">
+            <label for="keywords" class="form-label">Keywords (comma separated)</label>
+            <input type="text" class="form-control" id="keywords" name="keywords" value="{{ product.keywords }}">
+        </div>
+        
+        <div class="mb-3">
+            <label for="image" class="form-label">Product Image</label>
+            {% if product.image %}
+                <p>Current image: <img src="{{ product.image.url }}" alt="{{ product.title }}" style="max-height: 100px;"></p>
+            {% endif %}
+            <input type="file" class="form-control" id="image" name="image">
+            <div class="form-text">Leave empty to keep current image.</div>
+        </div>
+        
+        <div class="d-flex justify-content-between">
+            <a href="{% url 'seller_dashboard' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Update Product</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

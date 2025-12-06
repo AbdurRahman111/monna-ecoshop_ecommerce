@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container my-5">
+    <h2 class="mb-4 text-center fw-bold">Search Results for "{{ query }}"</h2>
+    
+    <!-- Search bar to refine search -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-md-8">
+            <form class="d-flex" action="{% url 'search' %}" method="GET">
+                <div class="input-group">
+                    <input type="text" class="form-control form-control-lg" name="q" value="{{ query }}" placeholder="Refine your search...">
+                    <button class="btn btn-success btn-lg" type="submit">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Results count -->
+    <div class="text-center mb-4">
+        <p class="lead text-muted">{{ count }} result{% if count != 1 %}s{% endif %} found</p>
+    </div>
+    
+    {% if not results %}
+        <div class="alert alert-info text-center p-4 shadow-sm">
+            <i class="bi bi-info-circle-fill me-2"></i> No products found matching your search. Try different keywords or browse categories.
+        </div>
+    {% endif %}
+    
+    <!-- Results display -->
+    <div class="row">
+        {% for product in results %}
+            <div class="col-md-3 mb-4">
+                <div class="card h-100 shadow-sm hover-effect product-card" onclick="window.open('{% url 'product_details_view' product.id %}', '_blank')">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.title }}" style="height: 200px; object-fit: cover;">
+                    {% else %}
+                        <img src="https://via.placeholder.com/300x200?text=No+Image" class="card-img-top" alt="No Image">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title text-truncate fw-bold">{{ product.title }}</h5>
+                        <p class="card-text">
+                            <span class="badge bg-success rounded-pill fs-6 mb-2">RM {{ product.price }}</span>
+                        </p>
+                        <p class="card-text">
+                            <span class="badge bg-light text-dark">{{ product.category }}</span>
+                        </p>
+                        <p class="card-text">
+                            <small class="text-muted">Seller: 
+                                {% if product.seller.first_name or product.seller.last_name %}
+                                    {{ product.seller.first_name }} {{ product.seller.last_name }}
+                                {% else %}
+                                    {{ product.seller.username }}
+                                {% endif %}
+                            </small>
+                        </p>
+                        <p class="card-text">
+                            Seller Rating: 
+                            {% if product.seller_rating > 0 %}
+                                <span class="fw-bold">{{ product.seller_rating }}</span>
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= product.seller_rating %}
+                                        <span class="text-warning">⭐</span>
+                                    {% else %}
+                                        <span class="text-muted">☆</span>
+                                    {% endif %}
+                                {% endfor %}
+                                <small class="text-muted">({{ product.seller_review_count }})</small>
+                            {% else %}
+                                <span class="text-muted">No ratings yet</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="card-footer bg-transparent border-top-0">
+                        <a href="{% url 'product_details_view' product.id %}" class="btn btn-success w-100" target="_blank" onclick="event.stopPropagation();">
+                            <i class="bi bi-eye me-1"></i> View Product
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .hover-effect {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .hover-effect:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+    }
+    .badge {
+        font-weight: 500;
+    }
+    .product-card {
+        cursor: pointer;
+    }
+</style>
+
+{% endblock %}

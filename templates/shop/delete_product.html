@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container my-4" style="min-height: 65vh">
+    <h2 class="text-center mb-4">Delete Product</h2>
+    
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">{{ product.title }}</h5>
+            <p class="card-text">{{ product.description }}</p>
+            <p class="card-text"><strong>Price:</strong> RM {{ product.price|floatformat:2 }}</p>
+            <p class="card-text"><strong>Quantity:</strong> {{ product.quantity }}</p>
+            <p class="card-text"><strong>Category:</strong> {{ product.category }}</p>
+            
+            {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.title }}" style="max-height: 200px;">
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="alert alert-danger">
+        <h4 class="alert-heading">Warning!</h4>
+        <p>Are you sure you want to delete this product? This action cannot be undone.</p>
+        
+        {% if product.orders.exists %}
+            <hr>
+            <p class="mb-0">This product has existing orders. Deleting it will mark it as out of stock but order history will be preserved.</p>
+        {% endif %}
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        <div class="d-flex justify-content-between">
+            <a href="{% url 'seller_dashboard' %}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-danger">Delete Product</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

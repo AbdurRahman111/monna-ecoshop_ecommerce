@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 bg-primary text-white">
+            <h6 class="m-0 font-weight-bold">Import Keyword Pairs</h6>
+        </div>
+        <div class="card-body">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="card mb-4 border-left-info">
+                        <div class="card-body">
+                            <h5 class="card-title text-info">
+                                <i class="fas fa-info-circle mr-2"></i>File Requirements
+                            </h5>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item">
+                                    <i class="fas fa-check-circle text-success mr-2"></i>
+                                    Required columns: <strong>main_keyword, complementary_keyword, category</strong>
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fas fa-check-circle text-success mr-2"></i>
+                                    Supported formats: <strong>CSV, XLSX (Excel)</strong>
+                                </li>
+                                <li class="list-group-item">
+                                    <i class="fas fa-check-circle text-success mr-2"></i>
+                                    First row should be header with column names
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title text-primary">
+                                <i class="fas fa-upload mr-2"></i>Upload File
+                            </h5>
+                            <form method="post" enctype="multipart/form-data" class="dropzone" id="fileUploadForm">
+                                {% csrf_token %}
+                                <div class="form-group">
+                                    <div class="custom-file">
+                                        <input type="file" class="custom-file-input" id="file" name="file" required>
+                                        <label class="custom-file-label" for="file">Choose file...</label>
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-between mt-4">
+                                    <a href="{% url 'keyword_list' %}" class="btn btn-secondary">
+                                        <i class="fas fa-arrow-left mr-2"></i>Back to List
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-file-import mr-2"></i>Import
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% if sample_data %}
+    <div class="card shadow">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Sample Data Format</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>main_keyword</th>
+                            <th>complementary_keyword</th>
+                            <th>category</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>hanger</td>
+                            <td>clips</td>
+                            <td>Household Items</td>
+                        </tr>
+                        <tr>
+                            <td>kettle</td>
+                            <td>cup</td>
+                            <td>Household Items</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+// Update file input label
+$('.custom-file-input').on('change', function() {
+    let fileName = $(this).val().split('\\').pop();
+    $(this).next('.custom-file-label').addClass("selected").html(fileName);
+});
+</script>
+{% endblock %}

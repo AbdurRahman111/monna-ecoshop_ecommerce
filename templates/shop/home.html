@@ -1,0 +1,304 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if messages %}
+<div class="container mt-3">
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% csrf_token %}
+
+<!-- Hero Section with Search -->
+<div class="container-fluid py-4" style="background-color: #f8f9fa;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 text-center mb-4">
+                <h1 class="display-4 fw-bold text-success mb-3">EcoShop</h1>
+                <p class="lead mb-4">Find sustainable and eco-friendly products for your everyday needs</p>
+                <form class="d-flex justify-content-center align-items-center" action="{% url 'search' %}" method="GET">
+                    <div class="input-group input-group-lg">
+                        <input type="text" class="form-control shadow-sm" 
+                               name="q"
+                               placeholder="Search what you need..." 
+                               aria-label="Search">
+                        <button class="btn btn-success px-4" type="submit">
+                            <i class="bi bi-search me-1"></i> Search
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Featured Carousel -->
+<div class="container my-5">
+    <div class="text-center position-relative">
+        <div id="heroCarousel" class="carousel slide" data-bs-ride="carousel" style="border-radius: 15px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.15);">
+            <div class="carousel-indicators">
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="3"></button>
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="4"></button>
+            </div>
+            <div class="carousel-inner">
+                <!-- Clothing -->
+                <div class="carousel-item">
+                    <div class="overlay-dark"></div>
+                    <img src="/media/products/Shirt.png" 
+                         class="d-block w-100" 
+                         alt="Clothing"
+                         style="height: 450px; object-fit: cover;">
+                    <div class="carousel-caption">
+                        <h2 class="display-4 fw-bold">Clothing</h2>
+                        <p class="d-none d-md-block">Sustainable fashion for a better tomorrow</p>
+                        <a href="{% url 'clothing' %}" class="btn btn-success btn-lg mt-2">Shop Now</a>
+                    </div>
+                </div>
+                <!-- Home Items -->
+                <div class="carousel-item active">
+                    <div class="overlay-dark"></div>
+                    <img src="/media/products/Scooper.png" 
+                         class="d-block w-100" 
+                         alt="Home Items"
+                         style="height: 450px; object-fit: cover;">
+                    <div class="carousel-caption">
+                        <h2 class="display-4 fw-bold">Home Items</h2>
+                        <p class="d-none d-md-block">Eco-friendly essentials for your home</p>
+                        <a href="{% url 'household_items' %}" class="btn btn-success btn-lg mt-2">Shop Now</a>
+                    </div>
+                </div>
+                <!-- Electronics -->
+                <div class="carousel-item">
+                    <div class="overlay-dark"></div>
+                    <img src="/media/products/Washing_Machine.png" 
+                         class="d-block w-100" 
+                         alt="Electronics"
+                         style="height: 450px; object-fit: cover;">
+                    <div class="carousel-caption">
+                        <h2 class="display-4 fw-bold">Electronics</h2>
+                        <p class="d-none d-md-block">Energy-efficient devices for modern living</p>
+                        <a href="{% url 'electronics' %}" class="btn btn-success btn-lg mt-2">Shop Now</a>
+                    </div>
+                </div>
+                <!-- Books -->
+                <div class="carousel-item">
+                    <div class="overlay-dark"></div>
+                    <img src="/media/products/Book.png" 
+                         class="d-block w-100" 
+                         alt="Books"
+                         style="height: 450px; object-fit: cover;">
+                    <div class="carousel-caption">
+                        <h2 class="display-4 fw-bold">Books</h2>
+                        <p class="d-none d-md-block">Knowledge for a sustainable future</p>
+                        <a href="{% url 'books' %}" class="btn btn-success btn-lg mt-2">Shop Now</a>
+                    </div>
+                </div>
+                <!-- Furniture -->
+                <div class="carousel-item">
+                    <div class="overlay-dark"></div>
+                    <img src="/media/products/Chair.jpg" 
+                         class="d-block w-100" 
+                         alt="Furniture"
+                         style="height: 450px; object-fit: cover;">
+                    <div class="carousel-caption">
+                        <h2 class="display-4 fw-bold">Furniture</h2>
+                        <p class="d-none d-md-block">Sustainable furniture for your spaces</p>
+                        <a href="{% url 'furniture' %}" class="btn btn-success btn-lg mt-2">Shop Now</a>
+                    </div>
+                </div>
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Next</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Categories and Items Section -->
+<div class="container">
+    {% for category in categories %}
+        <div class="my-5">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold text-success">{{ category }}</h2>
+                <a href="{% if category == 'Household Items' %}{% url 'household_items' %}
+                         {% elif category == 'Vehicles' %}{% url 'vehicles' %}
+                         {% elif category == 'Furniture' %}{% url 'furniture' %}
+                         {% elif category == 'Clothing' %}{% url 'clothing' %}
+                         {% elif category == 'Books' %}{% url 'books' %}
+                         {% elif category == 'Electronics' %}{% url 'electronics' %}
+                         {% endif %}" 
+                   class="btn btn-outline-success">
+                    See All {{ category }} <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+            <div class="row g-4">
+                {% for product in all_category_products %}
+                    {% if product.category == category %}
+                        <div class="col-lg-3 col-md-4 col-sm-6">
+                            <div class="card h-100 product-card shadow-sm border-0" 
+                                 style="transition: transform 0.3s, box-shadow 0.3s; cursor: pointer;" 
+                                 onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 10px 20px rgba(0,0,0,0.1)';" 
+                                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 5px 15px rgba(0,0,0,0.05)';" 
+                                 onclick="window.open('{% url 'product_details_view' product.id %}', '_blank')">
+                                <div class="position-relative">
+                                    {% if product.image %}
+                                        <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.title }}" 
+                                             style="height: 200px; object-fit: cover; border-top-left-radius: calc(0.375rem - 1px); border-top-right-radius: calc(0.375rem - 1px);">
+                                    {% else %}
+                                        <img src="https://via.placeholder.com/300x200?text=Item+Image" 
+                                             class="card-img-top" alt="Item Image" 
+                                             style="height: 200px; object-fit: cover; border-top-left-radius: calc(0.375rem - 1px); border-top-right-radius: calc(0.375rem - 1px);">
+                                    {% endif %}
+                                </div>
+                                <div class="card-body d-flex flex-column">
+                                    <h5 class="card-title fw-bold text-truncate">
+                                        {{ product.title }}
+                                    </h5>
+                                    <p class="card-text text-success fw-bold mb-1">
+                                        RM {{ product.price }}
+                                    </p>
+                                    <p class="card-text mb-1">
+                                        <small><i class="bi bi-box"></i> Available: {{ product.quantity }}</small>
+                                    </p>
+                                    <div class="d-flex align-items-center mb-2">
+                                        <small class="text-muted me-2">Seller: 
+                                            {% if product.seller.first_name or product.seller.last_name %}
+                                                {{ product.seller.first_name }} {{ product.seller.last_name }}
+                                            {% else %}
+                                                {{ product.seller.username }}
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                    <div class="mb-3">
+                                        {% if product.seller_rating > 0 %}
+                                            <div class="d-flex align-items-center">
+                                                <span class="me-1">{{ product.seller_rating }}</span>
+                                                <div class="text-warning">
+                                                    {% for i in "12345" %}
+                                                        {% if forloop.counter <= product.seller_rating %}
+                                                            <i class="bi bi-star-fill"></i>
+                                                        {% else %}
+                                                            <i class="bi bi-star"></i>
+                                                        {% endif %}
+                                                    {% endfor %}
+                                                </div>
+                                                <small class="text-muted ms-1">({{ product.seller_review_count }})</small>
+                                            </div>
+                                        {% else %}
+                                            <span class="text-muted small">No ratings yet</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="mt-auto">
+                                        {% if product.quantity <= 0 %}
+                                            <div class="alert alert-danger py-1 text-center mb-2">Out of Stock</div>
+                                            <button class="btn btn-secondary w-100" disabled>
+                                                <i class="bi bi-cart-plus"></i> Add to Cart
+                                            </button>
+                                        {% else %}
+                                            <button class="btn btn-success w-100 add-to-cart" 
+                                                    data-product-id="{{ product.id }}" 
+                                                    onclick="event.stopPropagation();">
+                                                <i class="bi bi-cart-plus"></i> Add to Cart
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Add JavaScript for handling the Add to Cart functionality -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add to cart functionality
+    const addToCartButtons = document.querySelectorAll('.add-to-cart');
+    
+    addToCartButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation(); // Prevent card click event from firing
+            const productId = this.getAttribute('data-product-id');
+            
+            // Create form element
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/add-to-cart/${productId}/`;
+            form.style.display = 'none';
+            
+            // Add CSRF token
+            const csrfToken = document.createElement('input');
+            csrfToken.type = 'hidden';
+            csrfToken.name = 'csrfmiddlewaretoken';
+            csrfToken.value = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+            
+            // Add quantity
+            const quantityInput = document.createElement('input');
+            quantityInput.type = 'hidden';
+            quantityInput.name = 'quantity';
+            quantityInput.value = '1';
+            
+            // Append to form and submit
+            form.appendChild(csrfToken);
+            form.appendChild(quantityInput);
+            document.body.appendChild(form);
+            form.submit();
+        });
+    });
+});
+</script>
+
+<style>
+    /* Custom styles for the page */
+    .overlay-dark {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.5));
+    }
+    
+    .carousel-caption {
+        z-index: 2;
+        bottom: 5rem;
+    }
+    
+    .product-card {
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+    
+    .btn-success {
+        background-color: #28a745;
+        border-color: #28a745;
+    }
+    
+    .btn-success:hover {
+        background-color: #218838;
+        border-color: #1e7e34;
+    }
+    
+    .text-success {
+        color: #28a745 !important;
+    }
+</style>
+
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <h1 class="text-center text-success mb-2 display-4 fw-bold">Checkout</h1>
+            <p class="text-center text-muted mb-5">Please review your order details before proceeding</p>
+
+            {% if has_stock_issues %}
+            <div class="alert alert-danger mb-4" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <strong>Warning:</strong> Some items in your cart exceed available stock. 
+                Please <a href="{% url 'cart' %}" class="alert-link">update your cart</a> before proceeding.
+            </div>
+            {% endif %}
+
+            {% if cart_items %}
+                <!-- Cart Items -->
+                <div class="row mb-4">
+                    {% for item in cart_items %}
+                        <div class="col-md-6 mb-3">
+                            <!-- ADD border-danger class conditionally -->
+                            <div class="card shadow-sm {% if item.quantity > item.product.quantity %}border border-danger{% else %}border-0{% endif %} h-100 rounded-3 overflow-hidden">
+                                <div class="card-body d-flex p-4">
+                                    <div class="flex-grow-1 d-flex justify-content-between">
+                                        <div>
+                                            <h5 class="card-title fw-bold mb-3">{{ item.name }}</h5>
+                                            <p class="card-text mb-2">
+                                                <span class="text-muted">Quantity:</span> {{ item.quantity }}
+                                                <!-- ADD THIS BADGE -->
+                                                {% if item.quantity > item.product.quantity %}
+                                                <span class="badge bg-danger ms-2">Exceeds stock!</span>
+                                                {% endif %}
+                                            </p>
+                                            <p class="card-text mb-0"><span class="text-muted">Price:</span> RM {{ item.price|floatformat:2 }}</p>
+                                            <!-- ADD THIS LINE -->
+                                            <p class="card-text text-muted"><small>Available stock: {{ item.product.quantity }}</small></p>
+                                        </div>
+                                        <div class="text-end">
+                                            <p class="card-text fw-bold text-success">RM {{ item.total|floatformat:2 }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="text-center my-4">
+                    <div class="card bg-light border-0 shadow-sm p-3 mb-5 rounded-3">
+                        <h4 class="text-success m-0">Cart Total: <span class="fw-bold">RM {{ cart_total|floatformat:2 }}</span></h4>
+                    </div>
+                </div>
+
+                <form method="POST" action="{% url 'checkout_view' %}" class="checkout-form">
+                    {% csrf_token %}
+                    
+                    <!-- Delivery Address options -->
+                    <div class="card mb-4 border-0 shadow-sm rounded-3 overflow-hidden">
+                        <div class="card-header bg-success text-white py-3">
+                            <h5 class="mb-0"><i class="bi bi-geo-alt me-2"></i>Select Delivery Address</h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <select name="delivery_address" class="form-select form-select-lg py-3" required>
+    <option value="">-- Select a delivery address --</option>
+    <option value="Student Pavillion Unimas">Student Pavillion Unimas</option>
+    <option value="Lakeview Unimas">Lakeview Unimas</option>
+    <option value="Pohonmas Unimas">Pohonmas Unimas</option>
+    <option value="Kolej Bunga Raya">Kolej Bunga Raya</option>
+    <option value="Kolej Rafflesia">Kolej Rafflesia</option>
+    <option value="Kolej Dahlia">Kolej Dahlia</option>
+    <option value="Unijaya">Unijaya</option>
+    <option value="Kolej Taz">Kolej Taz</option>
+    <option value="Kolej Sakura">Kolej Sakura</option>
+    <option value="Kolej Allamanda">Kolej Allamanda</option>
+</select>
+
+                        </div>
+                    </div>
+
+                   <!-- Payment Method -->
+<div class="card mb-4 border-0 shadow-sm rounded-3 overflow-hidden">
+    <div class="card-header bg-success text-white py-3">
+        <h5 class="mb-0"><i class="bi bi-credit-card me-2"></i>Payment Method</h5>
+    </div>
+    <div class="card-body p-4">
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="radio" name="payment_method" id="cod" value="COD" checked>
+            <label class="form-check-label fs-5" for="cod">Cash on Delivery</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" type="radio" name="payment_method" id="dummy" value="DUMMY">
+            <label class="form-check-label fs-5" for="dummy">Credit/Debit</label>
+        </div>
+    </div>
+</div>
+
+
+                    <div class="text-center my-5">
+                        <!-- REPLACE WITH THIS CONDITIONAL BUTTON -->
+                        {% if has_stock_issues %}
+                            <button type="button" class="btn btn-secondary btn-lg px-5 py-3 rounded-pill" disabled>
+                                Cannot Complete Order
+                            </button>
+                            <p class="text-danger mt-2">Please update your cart to resolve stock issues</p>
+                        {% else %}
+                            <button type="submit" class="btn btn-success btn-lg px-5 py-3 rounded-pill shadow-sm">
+                                Complete Order <i class="bi bi-arrow-right ms-2"></i>
+                            </button>
+                        {% endif %}
+                    </div>
+                </form>
+            {% else %}
+                <div class="text-center my-5 py-5">
+                    <div class="mb-4">
+                        <i class="bi bi-cart-x display-1 text-muted"></i>
+                    </div>
+                    <h3 class="text-muted mb-4">Your cart is empty!</h3>
+                    <a href="{% url 'home' %}" class="btn btn-success btn-lg px-4 py-2 rounded-pill">
+                        <i class="bi bi-shop me-2"></i>Continue Shopping
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

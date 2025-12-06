@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Cart Page Header -->
+<div class="container my-5">
+    <div class="text-center mb-5">
+        <h1 class="display-4 text-success fw-bold">Your Shopping Cart</h1>
+        <p class="lead text-muted">Review your selected items before proceeding to checkout.</p>
+        <hr class="my-4 w-25 mx-auto">
+    </div>
+</div>
+
+<!-- Cart Items -->
+<div class="container mb-5">
+    {% if cart_items %}
+        <div class="row g-4">
+            {% for item in cart_items %}
+                {% if item.id %}
+                <div class="col-md-4 mb-4">
+                    <div class="card shadow-sm h-100 border-0 rounded-3 overflow-hidden">
+                        <div class="position-relative">
+                            <img src="{{ item.image_url|default:'https://via.placeholder.com/300x200?text=No+Image' }}" 
+                                class="card-img-top" alt="{{ item.name }}"
+                                style="height: 220px; object-fit: cover; transition: transform 0.3s ease;"
+                                onmouseover="this.style.transform='scale(1.05)'" 
+                                onmouseout="this.style.transform='scale(1)'"
+                            >
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title fw-bold text-primary mb-3">{{ item.name }}</h5>
+                            <div class="card-text mb-3">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Quantity:</span>
+                                    <span class="fw-bold">{{ item.quantity }}</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>Price:</span>
+                                    <span class="fw-bold text-success">RM {{ item.price }}</span>
+                                </div>
+                            </div>
+                            <div class="mt-auto">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <form method="POST" action="{% url 'update_cart' item.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="subtract">
+                                        <button class="btn btn-outline-secondary rounded-circle" style="width: 32px; height: 32px; line-height: 0.6;">-</button>
+                                    </form>
+                                    <span class="fw-bold fs-5">{{ item.quantity }}</span>
+                                    <form method="POST" action="{% url 'update_cart' item.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="add">
+                                        <button class="btn btn-outline-secondary rounded-circle" style="width: 32px; height: 32px; line-height: 0.6;">+</button>
+                                    </form>
+                                </div>
+                                <a href="{% url 'remove_from_cart' item.id %}" class="btn btn-outline-danger w-100 rounded-pill">
+                                    <i class="bi bi-trash"></i> Remove
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <!-- Cart Total and Checkout -->
+        <div class="row mt-5">
+            <div class="col-md-8 offset-md-2">
+                <div class="card border-0 shadow-sm rounded-3">
+                    <div class="card-body p-4">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
+                            <h3 class="text-success mb-3 mb-md-0">Total: <span class="fw-bold">RM {{ cart_total }}</span></h3>
+                            <a href="{% url 'checkout' %}" class="btn btn-success btn-lg px-5 rounded-pill">
+                                Proceed to Checkout <i class="bi bi-arrow-right ms-2"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="bi bi-cart text-muted" style="font-size: 4rem;"></i>
+            </div>
+            <h3 class="text-muted mb-4">Your cart is empty!</h3>
+            <a href="{% url 'home' %}" class="btn btn-success btn-lg px-5 rounded-pill">
+                <i class="bi bi-shop me-2"></i> Continue Shopping
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

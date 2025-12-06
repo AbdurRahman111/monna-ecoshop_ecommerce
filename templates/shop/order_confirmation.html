@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <h1 class="text-center text-success mb-5">
+                <i class="fas fa-check-circle me-2"></i>Order Confirmation
+            </h1>
+		{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  {% endfor %}
+{% endif %}
+
+            <div class="alert alert-success shadow-sm">
+                <h4 class="text-success"><i class="fas fa-smile me-2"></i>Thank you for your order!</h4>
+                <p class="text-muted mb-0">Your order has been confirmed and will be processed shortly.</p>
+            </div>
+
+            <div class="card my-4 shadow">
+                <div class="card-header bg-success text-white py-3">
+                    <h5 class="mb-0"><i class="fas fa-shopping-bag me-2"></i>Order Summary</h5>
+                </div>
+                <div class="card-body p-4">
+                    <ul class="list-group mb-4">
+                        {% for item in order_items %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center border-bottom py-3">
+                                <div>
+                                    <strong>{{ item.product.title }}</strong>
+                                    <div class="text-muted mt-1">Quantity: {{ item.quantity }}</div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="text-muted">Price: RM {{ item.product.price|floatformat:2 }}</div>
+                                    <div class="fw-bold">Total: RM {{ item.total_price|floatformat:2 }}</div>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+
+                    <div class="mt-4 border-top pt-3">
+                        <h5 class="mb-3 text-success">Total Amount: RM {{ total_amount|floatformat:2 }}</h5>
+                        
+                        {% if address %}
+                            <p><strong><i class="fas fa-map-marker-alt me-2"></i>Delivery Address:</strong> {{ address }}</p>
+                        {% endif %}
+                        
+                        <p><strong><i class="fas fa-credit-card me-2"></i>Payment Method:</strong> {{ payment_method }}</p>
+                        {% if order_date %}
+                            <p><strong><i class="fas fa-calendar me-2"></i>Order Date:</strong> {{ order_date|date:"F j, Y" }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card my-4 shadow">
+                <div class="card-header bg-success text-white py-3">
+                    <h5 class="mb-0"><i class="fas fa-comments me-2"></i>Contact Your Seller</h5>
+                </div>
+                <div class="card-body p-4">
+                    <p class="mb-3">If you have any questions about your order, please contact the seller directly:</p>
+                    
+                    <div class="list-group">
+                        {% for item in order_items %}
+                            {% if forloop.first or item.product.seller != prev_seller %}
+                                <div class="list-group-item border-0 ps-0">
+                                    <h6 class="mb-2"><i class="fas fa-store me-2"></i>{{ item.product.seller.username }}</h6>
+                                    <p class="mb-1"><i class="fas fa-envelope me-2"></i>Email: <a href="mailto:{{ item.product.seller.email }}">{{ item.product.seller.email }}</a></p>
+                                    {% if item.product.seller.profile.phone %}
+                                        <p class="mb-1"><i class="fas fa-phone me-2"></i>Phone: {{ item.product.seller.profile.phone }}</p>
+                                    {% endif %}
+                                    <p class="small text-muted mt-2">Please include your order ID when contacting the seller.</p>
+                                </div>
+                            {% endif %}
+                            {% with item.product.seller as prev_seller %}{% endwith %}
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="alert alert-light mt-3">
+                        <p class="mb-0"><i class="fas fa-info-circle me-2"></i><strong>Tip:</strong> For fastest response, mention your Order ID #{{ order_items.0.id }} in all communications.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center my-5">
+                <a href="{% url 'user_dashboard' %}" class="btn btn-outline-success btn-lg me-3">
+                    <i class="fas fa-user me-2"></i>View My Orders
+                </a>
+                <a href="{% url 'home' %}" class="btn btn-success btn-lg">
+                    <i class="fas fa-shopping-cart me-2"></i>Continue Shopping
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
