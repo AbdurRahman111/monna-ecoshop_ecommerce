@@ -39,7 +39,7 @@
             <div class="card bg-success text-white h-100">
                 <div class="card-body">
                     <h5>Total Sales</h5>
-                    <h2>RM {{ stats.total_sales|floatformat:2 }}</h2>
+                    <h2>BDT {{ stats.total_sales|floatformat:2 }}</h2>
                     <p class="mb-0">
                         <small>
                             <script>
@@ -193,7 +193,7 @@
                                     <td>{{ seller.products_count }}</td>
                                     <td>{{ seller.total_orders }}</td>
                                     <td>{{ seller.units_sold|default:"0" }}</td>
-                                    <td>RM {{ seller.total_sales|floatformat:2 }}</td>
+                                    <td>BDT {{ seller.total_sales|floatformat:2 }}</td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
@@ -227,7 +227,7 @@
                                     <td>{{ product.title }}</td>
                                     <td>{{ product.category }}</td>
                                     <td>{{ product.total_sold }}</td>
-                                    <td>RM {{ product.revenue|floatformat:2 }}</td>
+                                    <td>BDT {{ product.revenue|floatformat:2 }}</td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
@@ -292,7 +292,7 @@
                             <td>{{ user.email }}</td>
                             <td>{{ user.date_joined|date:"M d, Y" }}</td>
                             <td>{{ user.total_orders }}</td>
-                            <td>RM {{ user.total_spent|floatformat:2 }}</td>
+                            <td>BDT {{ user.total_spent|floatformat:2 }}</td>
                             <td>
                                 <div class="btn-group">
                                     <button class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#editModal{{ user.id }}" title="Edit User">
@@ -423,7 +423,7 @@
                             label: function(context) {
                                 let label = context.dataset.label || '';
                                 if (label.includes('Revenue')) {
-                                    return `${label}: RM ${context.raw.toFixed(2)}`;
+                                    return `${label}: BDT ${context.raw.toFixed(2)}`;
                                 }
                                 return `${label}: ${context.raw}`;
                             }

@@ -28,7 +28,7 @@
                             {% endif %}
                         </p>
                         <p class="card-text mb-2"><strong class="text-muted">Email:</strong> {{ product.seller_email }}</p>
-                        <p class="card-text mb-2"><strong class="text-muted">Price:</strong> <span class="fw-bold text-primary">RM {{ product.price|floatformat:2 }}</span></p>
+                        <p class="card-text mb-2"><strong class="text-muted">Price:</strong> <span class="fw-bold text-primary">BDT {{ product.price|floatformat:2 }}</span></p>
                         <p class="card-text mb-2"><strong class="text-muted">Quantity Available:</strong> {{ product.quantity }}</p>
                         <p class="card-text mb-4">
                             <strong class="text-muted">Seller Rating:</strong> 
@@ -96,7 +96,7 @@
                     </div>
                     <div class="card-body d-flex flex-column">
                         <h5 class="card-title text-truncate">{{ item.title }}</h5>
-                        <p class="card-text mb-1"><strong>RM {{ item.price|floatformat:2 }}</strong></p>
+                        <p class="card-text mb-1"><strong>BDT {{ item.price|floatformat:2 }}</strong></p>
                         <p class="card-text mb-1 small text-muted">In stock: {{ item.quantity }}</p>
                         <p class="card-text mb-0">
                             <strong>Seller:</strong> 
@@ -152,7 +152,7 @@
                     </div>
                     <div class="card-body d-flex flex-column">
                         <h5 class="card-title text-truncate">{{ item.title }}</h5>
-                        <p class="card-text mb-1"><strong>RM {{ item.price|floatformat:2 }}</strong></p>
+                        <p class="card-text mb-1"><strong>BDT {{ item.price|floatformat:2 }}</strong></p>
                         <p class="card-text mb-1 small text-muted">In stock: {{ item.quantity }}</p>
                         <p class="card-text mb-0">
                             <strong>Seller:</strong> 

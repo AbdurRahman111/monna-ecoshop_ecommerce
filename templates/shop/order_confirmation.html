@@ -34,15 +34,15 @@
                                     <div class="text-muted mt-1">Quantity: {{ item.quantity }}</div>
                                 </div>
                                 <div class="text-end">
-                                    <div class="text-muted">Price: RM {{ item.product.price|floatformat:2 }}</div>
-                                    <div class="fw-bold">Total: RM {{ item.total_price|floatformat:2 }}</div>
+                                    <div class="text-muted">Price: BDT {{ item.product.price|floatformat:2 }}</div>
+                                    <div class="fw-bold">Total: BDT {{ item.total_price|floatformat:2 }}</div>
                                 </div>
                             </li>
                         {% endfor %}
                     </ul>
 
                     <div class="mt-4 border-top pt-3">
-                        <h5 class="mb-3 text-success">Total Amount: RM {{ total_amount|floatformat:2 }}</h5>
+                        <h5 class="mb-3 text-success">Total Amount: BDT {{ total_amount|floatformat:2 }}</h5>
                         
                         {% if address %}
                             <p><strong><i class="fas fa-map-marker-alt me-2"></i>Delivery Address:</strong> {{ address }}</p>

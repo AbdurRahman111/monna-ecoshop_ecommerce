@@ -38,10 +38,10 @@ class SignupForm(forms.ModelForm):
     )
     email = forms.EmailField(
         required=True,
-        help_text='Required. Enter your university email address with student ID (up to 6 digits only) @siswa.unimas.my.',
+        help_text='Required. Enter your  email address.',
         widget=forms.EmailInput(attrs={
             'class': 'form-control',
-            'placeholder': 'Enter your university email (e.g., 81800@siswa.unimas.my)'
+            'placeholder': 'Enter your  email'
         })
     )
     password = forms.CharField(
@@ -74,18 +74,7 @@ class SignupForm(forms.ModelForm):
     def clean_email(self):
         email = self.cleaned_data.get('email')
         
-        # Validate university email domain
-        if not email.endswith('@siswa.unimas.my'):
-            raise ValidationError("Please use your university email address (@siswa.unimas.my).")
         
-        # Validate student ID format (should be numbers before the @ symbol)
-        username = email.split('@')[0]
-        if not username.isdigit():
-            raise ValidationError("University email should contain your student ID (numbers only) before the @ symbol.")
-        
-        # Validate student ID length (only up to 6 digits)
-        if len(username) > 6:
-            raise ValidationError("Student ID can only be up to 6 digits.")
             
         # Check if email is already registered
         if User.objects.filter(email=email).exists():

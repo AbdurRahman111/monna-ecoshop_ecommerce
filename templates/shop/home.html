@@ -18,7 +18,7 @@
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-md-8 text-center mb-4">
-                <h1 class="display-4 fw-bold text-success mb-3">EcoShop</h1>
+                <h1 class="display-4 fw-bold text-success mb-3">Ecomart</h1>
                 <p class="lead mb-4">Find sustainable and eco-friendly products for your everyday needs</p>
                 <form class="d-flex justify-content-center align-items-center" action="{% url 'search' %}" method="GET">
                     <div class="input-group input-group-lg">
@@ -167,7 +167,7 @@
                                         {{ product.title }}
                                     </h5>
                                     <p class="card-text text-success fw-bold mb-1">
-                                        RM {{ product.price }}
+                                        BDT {{ product.price }}
                                     </p>
                                     <p class="card-text mb-1">
                                         <small><i class="bi bi-box"></i> Available: {{ product.quantity }}</small>

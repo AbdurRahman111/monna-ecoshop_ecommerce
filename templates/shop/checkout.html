@@ -33,12 +33,12 @@
                                                 <span class="badge bg-danger ms-2">Exceeds stock!</span>
                                                 {% endif %}
                                             </p>
-                                            <p class="card-text mb-0"><span class="text-muted">Price:</span> RM {{ item.price|floatformat:2 }}</p>
+                                            <p class="card-text mb-0"><span class="text-muted">Price:</span> BDT {{ item.price|floatformat:2 }}</p>
                                             <!-- ADD THIS LINE -->
                                             <p class="card-text text-muted"><small>Available stock: {{ item.product.quantity }}</small></p>
                                         </div>
                                         <div class="text-end">
-                                            <p class="card-text fw-bold text-success">RM {{ item.total|floatformat:2 }}</p>
+                                            <p class="card-text fw-bold text-success">BDT {{ item.total|floatformat:2 }}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -49,7 +49,7 @@
 
                 <div class="text-center my-4">
                     <div class="card bg-light border-0 shadow-sm p-3 mb-5 rounded-3">
-                        <h4 class="text-success m-0">Cart Total: <span class="fw-bold">RM {{ cart_total|floatformat:2 }}</span></h4>
+                        <h4 class="text-success m-0">Cart Total: <span class="fw-bold">BDT {{ cart_total|floatformat:2 }}</span></h4>
                     </div>
                 </div>
 
@@ -63,18 +63,87 @@
                         </div>
                         <div class="card-body p-4">
                             <select name="delivery_address" class="form-select form-select-lg py-3" required>
-    <option value="">-- Select a delivery address --</option>
-    <option value="Student Pavillion Unimas">Student Pavillion Unimas</option>
-    <option value="Lakeview Unimas">Lakeview Unimas</option>
-    <option value="Pohonmas Unimas">Pohonmas Unimas</option>
-    <option value="Kolej Bunga Raya">Kolej Bunga Raya</option>
-    <option value="Kolej Rafflesia">Kolej Rafflesia</option>
-    <option value="Kolej Dahlia">Kolej Dahlia</option>
-    <option value="Unijaya">Unijaya</option>
-    <option value="Kolej Taz">Kolej Taz</option>
-    <option value="Kolej Sakura">Kolej Sakura</option>
-    <option value="Kolej Allamanda">Kolej Allamanda</option>
-</select>
+                                <option value="">Choose a district...</option>
+                                    
+                                <!-- Dhaka Division -->
+                                <option value="Dhaka">Dhaka</option>
+                                <option value="Gazipur">Gazipur</option>
+                                <option value="Narayanganj">Narayanganj</option>
+                                <option value="Narsingdi">Narsingdi</option>
+                                <option value="Manikganj">Manikganj</option>
+                                <option value="Munshiganj">Munshiganj</option>
+                                <option value="Faridpur">Faridpur</option>
+                                <option value="Gopalganj">Gopalganj</option>
+                                <option value="Madaripur">Madaripur</option>
+                                <option value="Rajbari">Rajbari</option>
+                                <option value="Shariatpur">Shariatpur</option>
+                                <option value="Tangail">Tangail</option>
+                                <option value="Kishoreganj">Kishoreganj</option>
+                        
+                                <!-- Chattogram Division -->
+                                <option value="Chattogram">Chattogram</option>
+                                <option value="Coxs Bazar">Cox’s Bazar</option>
+                                <option value="Cumilla">Cumilla</option>
+                                <option value="Brahmanbaria">Brahmanbaria</option>
+                                <option value="Feni">Feni</option>
+                                <option value="Noakhali">Noakhali</option>
+                                <option value="Lakshmipur">Lakshmipur</option>
+                                <option value="Chandpur">Chandpur</option>
+                                <option value="Khagrachari">Khagrachari</option>
+                                <option value="Rangamati">Rangamati</option>
+                                <option value="Bandarban">Bandarban</option>
+                        
+                                <!-- Rajshahi Division -->
+                                <option value="Rajshahi">Rajshahi</option>
+                                <option value="Natore">Natore</option>
+                                <option value="Naogaon">Naogaon</option>
+                                <option value="Chapainawabganj">Chapainawabganj</option>
+                                <option value="Pabna">Pabna</option>
+                                <option value="Sirajganj">Sirajganj</option>
+                                <option value="Joypurhat">Joypurhat</option>
+                                <option value="Bogura">Bogura</option>
+                        
+                                <!-- Khulna Division -->
+                                <option value="Khulna">Khulna</option>
+                                <option value="Jessore">Jessore</option>
+                                <option value="Satkhira">Satkhira</option>
+                                <option value="Bagerhat">Bagerhat</option>
+                                <option value="Narail">Narail</option>
+                                <option value="Jhenaidah">Jhenaidah</option>
+                                <option value="Chuadanga">Chuadanga</option>
+                                <option value="Meherpur">Meherpur</option>
+                                <option value="Magura">Magura</option>
+                        
+                                <!-- Barishal Division -->
+                                <option value="Barishal">Barishal</option>
+                                <option value="Bhola">Bhola</option>
+                                <option value="Patuakhali">Patuakhali</option>
+                                <option value="Pirojpur">Pirojpur</option>
+                                <option value="Jhalokathi">Jhalokathi</option>
+                                <option value="Barguna">Barguna</option>
+                        
+                                <!-- Sylhet Division -->
+                                <option value="Sylhet">Sylhet</option>
+                                <option value="Moulvibazar">Moulvibazar</option>
+                                <option value="Habiganj">Habiganj</option>
+                                <option value="Sunamganj">Sunamganj</option>
+                        
+                                <!-- Rangpur Division -->
+                                <option value="Rangpur">Rangpur</option>
+                                <option value="Dinajpur">Dinajpur</option>
+                                <option value="Thakurgaon">Thakurgaon</option>
+                                <option value="Panchagarh">Panchagarh</option>
+                                <option value="Nilphamari">Nilphamari</option>
+                                <option value="Lalmonirhat">Lalmonirhat</option>
+                                <option value="Kurigram">Kurigram</option>
+                                <option value="Gaibandha">Gaibandha</option>
+                        
+                                <!-- Mymensingh Division -->
+                                <option value="Mymensingh">Mymensingh</option>
+                                <option value="Jamalpur">Jamalpur</option>
+                                <option value="Netrokona">Netrokona</option>
+                                <option value="Sherpur">Sherpur</option>
+                            </select>
 
                         </div>
                     </div>

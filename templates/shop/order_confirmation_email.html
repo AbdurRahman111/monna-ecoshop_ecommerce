@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Order Confirmation - EcoShop</title>
+    <title>Order Confirmation - Ecomart</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -104,7 +104,7 @@
     <div class="email-container">
         <div class="header">
             <h1>🎉 Order Confirmation</h1>
-            <p>Thank you for choosing EcoShop!</p>
+            <p>Thank you for choosing Ecomart!</p>
         </div>
         
         <div class="content">
@@ -129,12 +129,12 @@
                         <tr>
                             <td>{{ order.product.title }}</td>
                             <td>{{ order.quantity }}</td>
-                            <td>RM {{ order.total_price|floatformat:2 }}</td>
+                            <td>BDT {{ order.total_price|floatformat:2 }}</td>
                         </tr>
                         {% endfor %}
                         <tr class="total-row">
                             <td colspan="2"><strong>Total Amount</strong></td>
-                            <td><strong>RM {{ total_amount|floatformat:2 }}</strong></td>
+                            <td><strong>BDT {{ total_amount|floatformat:2 }}</strong></td>
                         </tr>
                     </tbody>
                 </table>
@@ -157,15 +157,15 @@
             
             <p>If you have any questions about your order, please don't hesitate to contact us.</p>
             
-            <p>Thank you for supporting sustainable shopping with EcoShop! 🌱</p>
+            <p>Thank you for supporting sustainable shopping with Ecomart! 🌱</p>
             
             <p>Best regards,<br>
-            <strong>The EcoShop Team</strong></p>
+            <strong>The Ecomart Team</strong></p>
         </div>
         
         <div class="footer">
             <p>This is an automated email confirmation. Please do not reply to this message.</p>
-            <p>© {{ current_year }} EcoShop - Your Sustainable Marketplace</p>
+            <p>© {{ current_year }} Ecomart - Your Sustainable Marketplace</p>
         </div>
     </div>
 </body>

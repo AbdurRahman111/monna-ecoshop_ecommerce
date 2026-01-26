@@ -1643,16 +1643,9 @@ def edit_user(request, user_id):
         email = request.POST.get('email', '').strip()
         
         if email:
-            # Validate university email domain (same validation as signup)
-            if not email.endswith('@siswa.unimas.my'):
-                messages.error(request, "Please use a university email address (@siswa.unimas.my).")
-                return redirect('admin_dashboard')
             
-            # Validate student ID format (should be numbers before the @ symbol)
-            username_part = email.split('@')[0]
-            if not username_part.isdigit():
-                messages.error(request, "University email should contain your student ID (numbers only) before the @ symbol.")
-                return redirect('admin_dashboard')
+            
+            
               # Check if another user already has the same email (excluding the current user)
             if User.objects.exclude(id=user_id).filter(email=email).exists():
                 messages.error(request, "Email address is already in use by another user.")
@@ -1787,7 +1780,7 @@ def send_order_confirmation_email(user, orders, total_amount, delivery_address):
     Send order confirmation email to the user using Django templates
     """
     try:
-        subject = 'Order Confirmation - EcoShop'
+        subject = 'Order Confirmation - Ecomart'
         
         # Create context for email template
         context = {
@@ -1796,7 +1789,7 @@ def send_order_confirmation_email(user, orders, total_amount, delivery_address):
             'total_amount': total_amount,
             'delivery_address': delivery_address,
             'order_date': orders[0].created_at if orders else None,
-            'site_name': 'EcoShop',
+            'site_name': 'Ecomart',
             'current_year': datetime.datetime.now().year
         }
         
@@ -1814,7 +1807,7 @@ def send_order_confirmation_email(user, orders, total_amount, delivery_address):
             logging.getLogger(__name__).warning(f"Could not render text template: {str(e)}")
             # Fallback to simple plain text message
             plain_message = f"""
-Order Confirmation - EcoShop
+Order Confirmation - Ecomart
 
 Hello {user.first_name or user.username}!
 
@@ -1823,17 +1816,17 @@ Your order has been successfully placed and is being processed.
 Order Details:
 """
             for order in orders:
-                plain_message += f"- {order.product.title} (Qty: {order.quantity}) - RM {order.total_price:.2f}\n"
+                plain_message += f"- {order.product.title} (Qty: {order.quantity}) - BDT {order.total_price:.2f}\n"
             
             plain_message += f"""
-Total: RM {total_amount:.2f}
+Total: BDT {total_amount:.2f}
 Delivery Address: {delivery_address}
 Payment Method: Cash on Delivery
 
-Thank you for choosing EcoShop!
+Thank you for choosing Ecomart!
 
 Best regards,
-The EcoShop Team
+The Ecomart Team
 """
         
         # Send email

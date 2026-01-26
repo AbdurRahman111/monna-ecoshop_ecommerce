@@ -23,7 +23,7 @@
                             <td>{{ order.product_name }}</td>
                             <td>{{ order.quantity }}</td>
                             <td>{{ order.date|date:"F j, Y" }}</td>
-                            <td>RM {{ order.total|floatformat:2 }}</td>
+                            <td>BDT {{ order.total|floatformat:2 }}</td>
                             <td>
                                 <span class="badge {% if order.status == 'Complete' %}bg-success
                                       {% elif order.status == 'Processing' %}bg-primary

@@ -1,4 +1,4 @@
-Order Confirmation - EcoShop
+Order Confirmation - Ecomart
 
 Hello {{ user.first_name|default:user.username }}!
 
@@ -10,10 +10,10 @@ Payment Method: Cash on Delivery
 
 Products Ordered:
 {% for order in orders %}
-- {{ order.product.title }} (Qty: {{ order.quantity }}) - RM {{ order.total_price|floatformat:2 }}
+- {{ order.product.title }} (Qty: {{ order.quantity }}) - BDT {{ order.total_price|floatformat:2 }}
 {% endfor %}
 
-Total Amount: RM {{ total_amount|floatformat:2 }}
+Total Amount: BDT {{ total_amount|floatformat:2 }}
 
 Delivery Information:
 Address: {{ delivery_address }}
@@ -24,11 +24,11 @@ What happens next?
 - Payment will be collected upon delivery
 - You can track your order in your dashboard
 
-Thank you for supporting sustainable shopping with EcoShop!
+Thank you for supporting sustainable shopping with Ecomart!
 
 Best regards,
-The EcoShop Team
+The Ecomart Team
 
 ---
 This is an automated email confirmation. Please do not reply to this message.
-© {{ current_year }} EcoShop - Your Sustainable Marketplace
+© {{ current_year }} Ecomart - Your Sustainable Marketplace
